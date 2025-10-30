@@ -2,8 +2,6 @@ import pygame
 from .paddle import Paddle
 from .ball import Ball
 
-# Game Engine
-
 WHITE = (255, 255, 255)
 
 class GameEngine:
@@ -20,6 +18,9 @@ class GameEngine:
         self.player_score = 0
         self.ai_score = 0
         self.font = pygame.font.SysFont("Arial", 30)
+        self.max_score = 5
+        self.game_over = False
+        self.winner = None
 
     def handle_input(self):
         keys = pygame.key.get_pressed()
@@ -39,7 +40,19 @@ class GameEngine:
             self.player_score += 1
             self.ball.reset()
 
+        # --- FIX: MOVE AI EVERY FRAME! ---
         self.ai.auto_track(self.ball, self.height)
+
+        # Check game over AFTER moving AI
+        if self.player_score >= self.max_score:
+            self.game_over = True
+            self.winner = "Player"
+            return True
+        elif self.ai_score >= self.max_score:
+            self.game_over = True
+            self.winner = "AI"
+            return True
+        return False
 
     def render(self, screen):
         # Draw paddles and ball
